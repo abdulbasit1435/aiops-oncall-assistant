@@ -1,0 +1,26 @@
+name: Trivy DevSecOps Security Scan
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  trivy-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -t aiops-oncall-assistant:${{ github.sha }} .
+
+      - name: Scan Docker image for CVEs
+        uses: aquasecurity/trivy-action@master
+        with:
+          image-ref: 'aiops-oncall-assistant:${{ github.sha }}'
+          format: 'table'
+          exit-code: '0'
+          ignore-unfixed: true
+          vuln-type: 'os,library'
+          severity: 'CRITICAL,HIGH'

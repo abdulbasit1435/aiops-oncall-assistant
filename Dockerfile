@@ -1,26 +1,8 @@
-# Step 1: Secure & Minimal Base Image
 FROM python:3.11-slim
-
-# Step 2: Environment Optimization
-ENV PYTHONDONTWRITEBYTECODE=1 \
-    PYTHONUNBUFFERED=1
-
-# Step 3: Working Directory
 WORKDIR /app
-
-# Step 4: Layer Caching ke liye Dependencies Copy & Install
+RUN apt-get update && apt-get upgrade -y && rm -rf /var/lib/apt/lists/*
 COPY requirements.txt .
-RUN pip install --no-cache-dir --upgrade pip && \
+RUN pip install --no-cache-dir --upgrade "setuptools>=78.1.1" "wheel>=0.46.2" "jaraco.context>=6.1.0" && \
     pip install --no-cache-dir -r requirements.txt
-
-# Step 5: Application Source Code Copy Karein
-COPY assistant/ assistant/
-COPY demo/ demo/
-
-# Step 6: DevSecOps Principle - Non-Root User Setup
-RUN useradd -u 10001 -m appuser && \
-    chown -R appuser:appuser /app
-USER appuser
-
-# Step 7: Container Entrypoint
-CMD ["python", "-m", "demo.simulate_alert"]
+COPY . .
+CMD ["python", "app.py"]
